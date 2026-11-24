@@ -56,24 +56,6 @@ Run from the repo root (imports are absolute: `backend.app.main`, `worker.state.
 - LLM calls only via `connectors/groq_client.py`; outputs must be grounded (follow `MoMAgent`).
 - New settings go in `config.py` and `.env.example` with a comment.
 
-## 6. Worklet status (vs `docs/worklet.md`)
-| Lab | Status |
-|---|---|
-| 1 Agent loop (clarify/plan/revise) | Completed |
-| 2 Tool-using agent | Completed: free/busy read via typed tools for organizer + connected participants; others "Availability not verified" |
-| 3 Skills | Completed: plan (locked, versioned), format and minutes skills with Pydantic schemas |
-| 4 Memory & retrieval | Partial: similarity only; no tag filter; minutes not indexed |
-| 5 MCP connector | Partial -> mostly complete: external endpoint authenticated, caller-scoped; remaining defensible bypasses: DB-backed preferences, direct transcription_service call, unused worker jobs |
-| 6 Runtime | Completed: budgets, per-step audit, execution checkpoints, crash recovery |
-| 7 Node graph | Partial: two graphs; no validate→regenerate edge; no reminder node |
-| 8 Parallel swarm | Partial: `execute_parallel_agents` only used in tests; live graph sequential |
-| 9 Grounding | Partial: MoM evidence quotes; nothing for scheduling; no evidence table |
-| 10 Self-healing | Partial: retries/escalation; no auto regenerate loop |
-| 11 Acceptance suite | Partial: suite not green |
-| 12 Governance | Partial: approval gates; no versioning, rollback or metrics; auth gaps |
-| 13 Meeting-type specialists | Not implemented |
-| 14 Capstone | Partial: dashboard works; no reminders panel or audit view |
-
 Agents (4.4): Coordinator ✓; Scheduling & Availability Partial; Agenda Preparation ✓; Transcription & Minutes ✓ (online only); Action-Item Tracker ✓; **Follow-up Reminder ✗**; Resource & Room Booking ✓; Owner Review ✓; Distribution & Logging Partial (no version history).
 
 Guardrails (4.12): never circulate minutes without owner approval; never invent discussion content; never mark an action item complete without owner/organizer confirmation; never confirm a slot or booking without approval; keep full version history of agenda and minutes drafts; never let an open action item expire without a reminder.
