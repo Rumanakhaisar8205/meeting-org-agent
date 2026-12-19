@@ -1,4 +1,11 @@
+import sys
+from pathlib import Path
 from logging.config import fileConfig
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT / "backend"))
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool

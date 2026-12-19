@@ -18,12 +18,15 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    email = Column(String(150), unique=True, nullable=False, index=True)
-    __table_args__ = (Index("uq_users_email_lower", func.lower(email), unique=True),)
+    email = Column(String(150), unique=True, nullable=False)
+    __table_args__ = (
+        Index("ix_users_email", "email"),
+        Index("uq_users_email_lower", func.lower(email), unique=True),
+    )
     name = Column(String(150), nullable=False)
     password_hash = Column(String(255), nullable=True)
     google_id = Column(String(100), unique=True, nullable=True)
-    google_calendar_connected = Column(Boolean, default=False)
+    google_calendar_connected = Column(Boolean, default=False, nullable=False)
     google_tokens = Column(Text, default="{}")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -43,10 +46,14 @@ class Employee(Base):
     __tablename__ = "employees"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    employee_id = Column(String(50), unique=True, nullable=False, index=True)
+    employee_id = Column(String(50), unique=True, nullable=False)
     name = Column(String(150), nullable=False)
-    email = Column(String(150), unique=True, nullable=False, index=True)
-    __table_args__ = (Index("uq_employees_email_lower", func.lower(email), unique=True),)
+    email = Column(String(150), unique=True, nullable=False)
+    __table_args__ = (
+        Index("ix_employees_email", "email"),
+        Index("ix_employees_employee_id", "employee_id"),
+        Index("uq_employees_email_lower", func.lower(email), unique=True),
+    )
     designation = Column(String(150), nullable=False)
     department = Column(String(100), nullable=False)
     working_days = Column(String(100), default="Monday,Tuesday,Wednesday,Thursday,Friday")
@@ -150,8 +157,8 @@ class MeetingParticipant(Base):
     response_status = Column(String(30), default="PENDING")     # PENDING, ACCEPTED, REJECTED
     response_time = Column(String(50), nullable=True)
     notes = Column(Text, default="")
-    attended = Column(Boolean, default=False)
-    attendance_recorded = Column(Boolean, default=False)
+    attended = Column(Boolean, default=False, nullable=False)
+    attendance_recorded = Column(Boolean, default=False, nullable=False)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -213,7 +220,7 @@ class AuditLog(Base):
     agent = Column(String(100), nullable=False)
     action = Column(String(100), nullable=False)
     tool = Column(String(100), default="")
-    status = Column(String(30), default="SUCCESS")  # SUCCESS, WARNING, ERROR, WAITING
+    status = Column(String(30), default="SUCCESS", nullable=False)  # SUCCESS, WARNING, ERROR, WAITING
     error = Column(Text, default="")
     approval_status = Column(String(30), default="")
     details = Column(Text, default="{}")
@@ -355,11 +362,22 @@ if database_url.startswith("sqlite"):
 elif "postgresql" in database_url:
     engine_kwargs = {"pool_pre_ping": True, "pool_size": 10, "max_overflow": 20}
 
-engine = create_engine(database_url, connect_args=connect_args, **engine_kwargs)
-Base.metadata.create_all(bind=engine)
-logger.info(f"Database connected using: {database_url}")
+engine = create_engine(
+    database_url,
+    connect_args=connect_args,
+    **engine_kwargs
+)
 
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# Database schema is managed by Alembic migrations.
+# Do not automatically create tables during module imports.
+
+logger.info("Database engine configured successfully")
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
 
 def get_db():
     db = SessionLocal()
@@ -394,3 +412,4 @@ def cosine_similarity(v1: List[float], v2: List[float]) -> float:
     if norm_a == 0 or norm_b == 0:
         return 0.0
     return float(np.dot(a, b) / (norm_a * norm_b))
+

@@ -120,3 +120,5 @@ desktop.ini
 
 # ----- Claude Code local settings -----
 .claude/settings.local.json
+
+/Meeting_Organizer_Agent_latest/
